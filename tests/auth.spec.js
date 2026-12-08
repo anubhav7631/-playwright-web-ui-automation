@@ -1,0 +1,8 @@
+import {test,expect} from '@playwright/test';
+import {LoginPage} from './pages/LoginPage.js';
+import {RegisterPage} from './pages/RegisterPage.js';
+test('valid login opens dashboard',async({page})=>{const p=new LoginPage(page);await p.open();await p.login('demo@example.com','Password123');await expect(page).toHaveURL(/#\/dashboard/);await expect(page.getByTestId('welcome')).toContainText('Demo User');});
+test('invalid login shows error',async({page})=>{const p=new LoginPage(page);await p.open();await p.login('bad@example.com','WrongPass123');await expect(p.message).toHaveText('Invalid email or password');});
+test('registration succeeds for a new email',async({page})=>{const p=new RegisterPage(page);await p.open();await p.register({name:'Test User',email:'new@example.com',password:'StrongPass123',confirmPassword:'StrongPass123'});await expect(p.message).toHaveText('Registration successful');});
+test('registration rejects mismatched passwords',async({page})=>{const p=new RegisterPage(page);await p.open();await p.register({name:'Test User',email:'other@example.com',password:'StrongPass123',confirmPassword:'Different123'});await expect(p.message).toHaveText('Passwords do not match');});
+test('registration rejects duplicate email',async({page})=>{const p=new RegisterPage(page);await p.open();await p.register({name:'Demo User',email:'demo@example.com',password:'StrongPass123',confirmPassword:'StrongPass123'});await expect(p.message).toHaveText('Email is already registered');});
